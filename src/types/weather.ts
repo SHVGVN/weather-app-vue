@@ -83,6 +83,7 @@ export interface HourPoint {
 export interface DaySummary {
   date: string
   dt: number
+  isToday: boolean
   avg: number
   min: number
   max: number

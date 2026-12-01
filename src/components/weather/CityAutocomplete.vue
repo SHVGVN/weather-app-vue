@@ -53,10 +53,12 @@ async function runSearch(value: string) {
   controller = request
 
   try {
-    results.value = await searchCities(value, request.signal)
+    const cities = await searchCities(value, request.signal)
+    if (controller !== request) return
+    results.value = cities
     error.value = null
   } catch (reason) {
-    if (isAbortError(reason)) return
+    if (controller !== request || isAbortError(reason)) return
     results.value = []
     error.value = toErrorCode(reason)
   } finally {
@@ -73,6 +75,7 @@ function onInput() {
   if (tooShort.value) {
     search.cancel()
     controller?.abort()
+    controller = null
     results.value = []
     loading.value = false
     return
@@ -120,6 +123,7 @@ function onBlur() {
 onBeforeUnmount(() => {
   search.cancel()
   controller?.abort()
+  controller = null
 })
 </script>
 

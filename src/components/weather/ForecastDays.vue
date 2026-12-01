@@ -12,8 +12,8 @@ const { t } = useI18n()
 const settings = useSettingsStore()
 
 const temp = (value: number) => formatTemp(value, settings.units)
-const weekday = (day: DaySummary, index: number) =>
-  index === 0
+const weekday = (day: DaySummary) =>
+  day.isToday
     ? t('weather.today')
     : capitalize(formatCityTime(day.dt, props.timezone, settings.locale, { weekday: 'short' }))
 const date = (day: DaySummary) =>
@@ -22,13 +22,8 @@ const date = (day: DaySummary) =>
 
 <template>
   <ul class="days lcd">
-    <li
-      v-for="(day, index) in days"
-      :key="day.date"
-      class="day"
-      :class="{ 'is-today': index === 0 }"
-    >
-      <p class="day__name">{{ weekday(day, index) }}</p>
+    <li v-for="day in days" :key="day.date" class="day" :class="{ 'is-today': day.isToday }">
+      <p class="day__name">{{ weekday(day) }}</p>
       <p class="day__date">{{ date(day) }}</p>
       <PixelIcon :name="iconFromCode(day.icon)" :scale="3" class="day__icon" />
       <p class="day__avg">

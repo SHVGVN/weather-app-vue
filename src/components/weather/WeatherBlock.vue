@@ -10,6 +10,7 @@ import FavoriteToggle from './FavoriteToggle.vue'
 import ForecastDays from './ForecastDays.vue'
 import TemperatureChart from './TemperatureChart.vue'
 import WeatherCard from './WeatherCard.vue'
+import { useNow } from '@/composables/useNow'
 import { useWeather } from '@/composables/useWeather'
 import { useFavoritesStore } from '@/stores/favorites'
 import { useSceneStore } from '@/stores/scene'
@@ -59,7 +60,8 @@ const title = computed(() => (props.city ? cityLabel(props.city, settings.locale
 const unit = computed(() => (settings.units === 'imperial' ? '°F' : '°C'))
 const hasData = computed(() => Boolean(current.value && forecast.value))
 
-const days = computed(() => (forecast.value ? getDailySummaries(forecast.value) : []))
+const now = useNow()
+const days = computed(() => (forecast.value ? getDailySummaries(forecast.value, now.value) : []))
 const hours = computed(() =>
   current.value && forecast.value ? getTodayHours(current.value, forecast.value) : null,
 )
@@ -70,8 +72,8 @@ const chart = computed(() => {
   if (mode.value === 'week') {
     return {
       title: `${t('chart.week')}, ${unit.value}`,
-      labels: days.value.map((day, index) =>
-        index === 0
+      labels: days.value.map((day) =>
+        day.isToday
           ? t('weather.today')
           : formatCityTime(day.dt, timezone, settings.locale, { weekday: 'short', day: 'numeric' }),
       ),

@@ -64,24 +64,29 @@ export function groupByDay(forecast: Forecast): Map<string, ForecastItem[]> {
   }, new Map<string, ForecastItem[]>())
 }
 
-export function getDailySummaries(forecast: Forecast, days = 5): DaySummary[] {
+export function getDailySummaries(forecast: Forecast, now: number, days = 5): DaySummary[] {
   const timezone = forecast.city.timezone
+  const today = dateKey(now, timezone)
 
-  return [...groupByDay(forecast).entries()].slice(0, days).map(([date, items]) => {
-    const representative = pickRepresentative(items, timezone)
-    const condition = representative.weather[0]
+  return [...groupByDay(forecast).entries()]
+    .filter(([date]) => date >= today)
+    .slice(0, days)
+    .map(([date, items]) => {
+      const representative = pickRepresentative(items, timezone)
+      const condition = representative.weather[0]
 
-    return {
-      date,
-      dt: representative.dt,
-      avg: average(items.map((item) => item.main.temp)),
-      min: Math.min(...items.map((item) => item.main.temp_min)),
-      max: Math.max(...items.map((item) => item.main.temp_max)),
-      humidity: Math.round(average(items.map((item) => item.main.humidity))),
-      wind: Math.max(...items.map((item) => item.wind.speed)),
-      pop: Math.max(...items.map((item) => item.pop ?? 0)),
-      icon: (condition?.icon ?? '03d').replace('n', 'd'),
-      description: condition?.description ?? '',
-    }
-  })
+      return {
+        date,
+        dt: representative.dt,
+        isToday: date === today,
+        avg: average(items.map((item) => item.main.temp)),
+        min: Math.min(...items.map((item) => item.main.temp_min)),
+        max: Math.max(...items.map((item) => item.main.temp_max)),
+        humidity: Math.round(average(items.map((item) => item.main.humidity))),
+        wind: Math.max(...items.map((item) => item.wind.speed)),
+        pop: Math.max(...items.map((item) => item.pop ?? 0)),
+        icon: (condition?.icon ?? '03d').replace('n', 'd'),
+        description: condition?.description ?? '',
+      }
+    })
 }
